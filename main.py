@@ -18,7 +18,9 @@ hop_s = 512# hop size controls how frequent updates are
 samplerate = 44100
 pitch_o = aubio.pitch("default", win_s, hop_s, samplerate)
 pitch_o.set_unit("midi") #sets detected pitches to be returned as their midi values
-pitch_o.set_tolerance(0.8)
+pitch_o.set_tolerance(0.8)   
+
+referenceFreq = 448
 
 results = Queue.Queue()
 
@@ -31,7 +33,10 @@ def midi_to_note(midi_value):
     octave = midiNote // 12 -1        #12 notes in an octave, so this gives the octave the note is in
     return f"{name}{octave}"            #1 is subtracted ^^^ as midi notes start at 0
 
-
+def adjustPitch(pitch):
+    adjustment = 12 * np.log2(440 / referenceFreq)
+    adjustedPitch = pitch + adjustment
+    return adjustedPitch
 
 def audio_stream():     #this function starts the stream from the micrphone, keeps it running until told to stop
     with sd.InputStream(channels=1, samplerate=44100, blocksize=512, callback=streamresult):    #channels 1 = mono audio(1 channel), blocksize=delivers audio to callback in chunks of 512 frames
@@ -50,14 +55,12 @@ def streamresult(indata, frames, time, status): #indata=audio samples in this ch
     pitch = pitch_o(signal)[0]
     confidence = pitch_o.get_confidence()
 
-    results.enqueue((pitch, cvolume))
+    if pitch > 0:
+        if referenceFreq != 440:
+            pitch = adjustPitch(pitch)
+        results.enqueue((pitch, cvolume))
 
-def calcCents():                            #this function calculates the distance the played note is from the closest note 
-    pitch = results.dequeue()              
-    if pitch is None:
-        return None # this is when the queue is empty
-    
-    pitch, _ = pitch            #this means it is only using the pitch value from the item that is dequeued
+def calcCents(pitch):                            #this function calculates the distance the played note is from the closest note 
     nearest = np.round(pitch)
     cents = (pitch - nearest) * 100     #find the difference and convert to cents
     return cents
@@ -71,10 +74,8 @@ def main():
         
         if result is not None:
             pitch, cvolume = result
-            
-            distance = calcCents()
-            midi_value = result[0]
-            print(midi_to_note(midi_value), distance, "   ", cvolume)
+            distance = calcCents(pitch)
+            print(midi_to_note(pitch), distance, "   ", cvolume)
         time.sleep(0.03)   
         
  
