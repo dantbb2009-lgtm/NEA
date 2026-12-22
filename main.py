@@ -3,7 +3,7 @@ import soundfile as sf
 import aubio
 import numpy as np
 import dearpygui.dearpygui as dpg
-import Queue
+import Queue 
 import threading
 import sys
 import time
@@ -22,12 +22,22 @@ pitch_o.set_tolerance(0.8)
 
 results = Queue.Queue()
 
+noteNames = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+
+
+def midi_to_note(midi_value):
+    midiNote = int(round(midi_value))      #round to find the closest value. the terminal will print this, and the distance from this note
+    name = noteNames[midiNote % 12]   #midi notes repeat in 12 note pattern         # ^ by using the cents calculation function
+    octave = midiNote // 12 -1        #12 notes in an octave, so this gives the octave the note is in
+    return f"{name}{octave}"            #1 is subtracted ^^^ as midi notes start at 0
+
+
+
 def audio_stream():     #this function starts the stream from the micrphone, keeps it running until told to stop
     with sd.InputStream(channels=1, samplerate=44100, blocksize=512, callback=streamresult):    #channels 1 = mono audio(1 channel), blocksize=delivers audio to callback in chunks of 512 frames
         stop_event.wait()                                                                                                   #callback=call streamresult when a chunk arrives (so every 512 frames)
 
-def streamresult(indata, frames, time, status): #indata=audio samples in this chunk (which is one channel), frames=number of frames in the chunk, 
-    #global cvolume                              
+def streamresult(indata, frames, time, status): #indata=audio samples in this chunk (which is one channel), frames=number of frames in the chunk,                              
 
     if status:                                  #status reports any issues with the stream, so if an error occurs, the status is printed
        print(status)
@@ -40,22 +50,34 @@ def streamresult(indata, frames, time, status): #indata=audio samples in this ch
     pitch = pitch_o(signal)[0]
     confidence = pitch_o.get_confidence()
 
-    results.enqueue((pitch))
+    results.enqueue((pitch, cvolume))
 
-
-
-
+def calcCents():                            #this function calculates the distance the played note is from the closest note 
+    pitch = results.dequeue()              
+    if pitch is None:
+        return None # this is when the queue is empty
+    
+    pitch, _ = pitch            #this means it is only using the pitch value from the item that is dequeued
+    nearest = np.round(pitch)
+    cents = (pitch - nearest) * 100     #find the difference and convert to cents
+    return cents
+ 
 def main():
     audio_thread = threading.Thread(target=audio_stream, daemon=True)           # create thread so that the streaming can run and continuosly update whilst the code moves on to the gui
     audio_thread.start()                                                        # daemon=true lets the thread exit when the main program exits
 
     while True:
         result = results.dequeue()
-        print(result)
+        
+        if result is not None:
+            pitch, cvolume = result
+            
+            distance = calcCents()
+            midi_value = result[0]
+            print(midi_to_note(midi_value), distance, "   ", cvolume)
         time.sleep(0.03)   
-
-
-
+        
+ 
 
 if __name__ == "__main__":
     main()
