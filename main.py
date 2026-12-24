@@ -20,7 +20,7 @@ pitch_o = aubio.pitch("default", win_s, hop_s, samplerate)
 pitch_o.set_unit("midi") #sets detected pitches to be returned as their midi values
 pitch_o.set_tolerance(0.8)   
 
-referenceFreq = 448
+referenceFreq = 440
 
 results = Queue.Queue()
 
