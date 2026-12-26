@@ -39,10 +39,10 @@ def draw_needle(centre_x, centre_y, length, angle):
         thickness = 2,
         tag="needle"
     )
-    
+
 def update_needle(centre_x, centre_y, length, cents):
-    radians = np.radians(angle)
     angle = 90 - (cents)        #offset the angle of the needle by the number of cents
+    radians = np.radians(angle)
     x = centre_x + length * np.cos(radians)
     y = centre_y - length * np.sin(radians)
 
@@ -70,9 +70,6 @@ def createGUI():
    
     dpg.set_primary_window("Primary Window", True)  #setting it as the primary window makes it so it always fills the whole viewport
     
-    while dpg.is_dearpygui_running():
-        dpg.render_dearpygui_frame()
-        centre_arc()
-    dpg.destroy_context()
+  
 
-createGUI()
+

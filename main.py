@@ -71,17 +71,24 @@ def main():
     audio_thread = threading.Thread(target=audio_stream, daemon=True)           # create thread so that the streaming can run and continuosly update whilst the code moves on to the gui
     audio_thread.start()                                                        # daemon=true lets the thread exit when the main program exits
 
-    while True:
+    GUI.createGUI()
+
+    while dpg.is_dearpygui_running():
         result = results.dequeue()
         
         if result is not None:
             pitch, cvolume = result
             distance = calcCents(pitch)
             print(midi_to_note(pitch), distance, "   ", cvolume)
-        time.sleep(0.03)   
-        
- 
+            angle = GUI.angle
+            GUI.update_needle(GUI.centre_x, GUI.centre_y, GUI.length, distance)
+            time.sleep(0.03)   
 
+        dpg.render_dearpygui_frame()
+        GUI.centre_arc()
+
+    
+ 
 if __name__ == "__main__":
     main()
 
