@@ -7,6 +7,8 @@ import Queue
 import threading
 import sys
 import time
+import GUI
+
 
 cvolume = 0.0
 notename = ""
