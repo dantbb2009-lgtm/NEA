@@ -10,6 +10,30 @@ endAngle = 150
 length = 100
 angle = 90
 
+dpg.create_context()
+
+with dpg.theme() as green_text_theme:                 #These are used to set the colour of text, could also be used for needle colour                                  
+    with dpg.theme_component(dpg.mvAll):
+        dpg.add_theme_color(
+            dpg.mvThemeCol_Text,
+            (0, 255, 0, 255)                          #4th number represents opacity.
+        )
+
+with dpg.theme() as amber_text_theme:                  
+    with dpg.theme_component(dpg.mvAll):
+        dpg.add_theme_color(
+            dpg.mvThemeCol_Text,
+            (255, 191, 0, 255)
+        )
+
+with dpg.theme() as red_text_theme:
+    with dpg.theme_component(dpg.mvAll):
+        dpg.add_theme_color(
+            dpg.mvThemeCol_Text,
+            (255, 0, 0, 255)
+        )
+
+
 
 def draw_arc(centre_x, centre_y, radius, startAngle, endAngle):
     points = []     #empty list to store coordinate pairs
@@ -27,6 +51,12 @@ def centre_arc():
     arc_width = 200                                                 
     offset = max(0, (window_width - arc_width) / 2)                 #calc offset needed to centre
     dpg.set_item_width("arc_spacer", int(offset))                   #assign offset to spacer
+
+def centre_note():
+    window_width = dpg.get_item_rect_size("Primary Window")[0]
+    note_width = dpg.get_item_rect_size("note")[0]
+    offset = max(0, (window_width - note_width) / 2)                 #calc offset needed to centre
+    dpg.set_item_width("note_spacer", int(offset))   
     
 def draw_needle(centre_x, centre_y, length, angle):
     radians = np.radians(angle)
@@ -48,8 +78,20 @@ def update_needle(centre_x, centre_y, length, cents):
 
     dpg.configure_item("needle", p2=(x, y))
 
+def display_note():                 #creates the note display, nothing initially displayed
+    dpg.add_text(" ", tag="note")
+            
+def update_note(note, cents):       #updates the note being displayed and changes it colour based on how far it is from the closest note
+    dpg.set_value("note", note)
+    if cents <= 5:
+        dpg.bind_item_theme("note", green_text_theme)
+    if cents > 5 and cents < 20:
+        dpg.bind_item_theme("note", amber_text_theme)
+    if cents >= 20:
+        dpg.bind_item_theme("note", red_text_theme)
+
 def createGUI():
-    dpg.create_context()
+    
     dpg.create_viewport(title="NEA Project", width=600, height=400, resizable=False)     #creating the viewport
     dpg.setup_dearpygui()
 
@@ -58,12 +100,22 @@ def createGUI():
     with dpg.window(tag="Primary Window"):      #creating the window inside the viewport
         with dpg.tab_bar():                     #create seperate tabs for the tuner and tab generator
             with dpg.tab(label="Tuner"):
+
+                with dpg.group(horizontal=True):
+                    dpg.add_spacer(tag="note_spacer", width=0)
+                    display_note()
+
                 with dpg.group(horizontal=True):
                     dpg.add_spacer(tag="arc_spacer", width=0)
+
                     with dpg.child_window(width=200, height=200):
                         with dpg.drawlist(width=300, height=150):
                             draw_arc(centre_x, centre_y, radius, startAngle, endAngle)
                             draw_needle(centre_x, centre_y, length, angle)
+
+              
+
+
             with dpg.tab(label="Tab Generator"):
                 dpg.add_text("Tab Generator")
 

@@ -80,12 +80,16 @@ def main():
             pitch, cvolume = result
             distance = calcCents(pitch)
             print(midi_to_note(pitch), distance, "   ", cvolume)
+
+            GUI.update_note(midi_to_note(pitch), distance)
+
             angle = GUI.angle
             GUI.update_needle(GUI.centre_x, GUI.centre_y, GUI.length, distance)
             time.sleep(0.03)   
 
         dpg.render_dearpygui_frame()
         GUI.centre_arc()
+        GUI.centre_note()
 
     
  
