@@ -66,12 +66,25 @@ def calcCents(pitch):                            #this function calculates the d
     nearest = np.round(pitch)
     cents = (pitch - nearest) * 100     #find the difference and convert to cents
     return cents
+
+def freq_up():
+    global referenceFreq    #allows referenceFreq to be modified in the funciton
+    referenceFreq = GUI.increase_freq(referenceFreq)   #calls increase_freq from GUI.py, which adds1
+    GUI.update_freq(referenceFreq)      #updates the displayed freq using the new one
+
+def freq_down():
+    global referenceFreq
+    referenceFreq = GUI.decrease_freq(referenceFreq)
+    GUI.update_freq(referenceFreq)
  
 def main():
     audio_thread = threading.Thread(target=audio_stream, daemon=True)           # create thread so that the streaming can run and continuosly update whilst the code moves on to the gui
     audio_thread.start()                                                        # daemon=true lets the thread exit when the main program exits
 
     GUI.createGUI()
+    dpg.set_item_callback("up_button", freq_up)
+    dpg.set_item_callback("down_button", freq_down)
+    GUI.update_freq(referenceFreq)
 
     while dpg.is_dearpygui_running():
         result = results.dequeue()
@@ -90,7 +103,7 @@ def main():
         dpg.render_dearpygui_frame()
         GUI.centre_arc()
         GUI.centre_note()
-
+        GUI.centre_freq()
     
  
 if __name__ == "__main__":

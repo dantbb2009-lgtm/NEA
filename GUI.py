@@ -12,6 +12,8 @@ angle = 90
 
 dpg.create_context()
 
+###################### COLOUR THEMES ###################### 
+
 with dpg.theme() as green_text_theme:                 #These are used to set the colour of text, could also be used for needle colour                                  
     with dpg.theme_component(dpg.mvAll):
         dpg.add_theme_color(
@@ -33,7 +35,10 @@ with dpg.theme() as red_text_theme:
             (255, 0, 0, 255)
         )
 
+###########################################################
 
+
+####################### DRAW TUNER ########################
 
 def draw_arc(centre_x, centre_y, radius, startAngle, endAngle):
     points = []     #empty list to store coordinate pairs
@@ -56,14 +61,20 @@ def centre_note():
     window_width = dpg.get_item_rect_size("Primary Window")[0]
     note_width = dpg.get_item_rect_size("note")[0]
     offset = max(0, (window_width - note_width) / 2)                 #calc offset needed to centre
-    dpg.set_item_width("note_spacer", int(offset))   
+    dpg.set_item_width("note_spacer", int(offset))  
+
+def centre_freq():
+    window_width = dpg.get_item_rect_size("Primary Window")[0]
+    freq_width = dpg.get_item_rect_size("freqGroup")[0]
+    offset = max(0, (window_width - freq_width) / 2)            #calc offset needed to centre
+    dpg.set_item_width("freq_spacer", int(offset))  
     
 def draw_needle(centre_x, centre_y, length, angle):
     radians = np.radians(angle)
-    x = centre_x + length * np.cos(radians)             
-    y = centre_y - length * np.sin(radians)
+    x = centre_x + length * np.cos(radians)             #calculate x and y coordinates of the top of the needle along the circumference
+    y = centre_y - length * np.sin(radians)             #for every integer angle
 
-    dpg.draw_line(
+    dpg.draw_line(                                      #draws the needle line every time x and y are calculated
         (centre_x, centre_y),
         (x, y),
         thickness = 2,
@@ -78,6 +89,11 @@ def update_needle(centre_x, centre_y, length, cents):
 
     dpg.configure_item("needle", p2=(x, y))
 
+###########################################################
+
+
+####################### DISPLAY N0TE ######################
+
 def display_note():                 #creates the note display, nothing initially displayed
     dpg.add_text(" ", tag="note")
             
@@ -89,6 +105,40 @@ def update_note(note, cents):       #updates the note being displayed and change
         dpg.bind_item_theme("note", amber_text_theme)
     if cents >= 20:
         dpg.bind_item_theme("note", red_text_theme)
+
+###########################################################
+
+
+####################### REF FREQUENCY #######################
+
+#increase
+def increase_freq(freq):
+    freq += 1
+    return freq
+
+def freq_up_button():
+    dpg.add_button(label="+", tag="up_button")
+
+#decrease
+def decrease_freq(freq):
+    freq -= 1
+    return freq
+
+def freq_down_button():
+    dpg.add_button(label="-", tag="down_button")
+
+#display frequency
+def display_freq():
+    dpg.add_text(" ", tag="frequency")
+
+def update_freq(freq):
+    dpg.set_value("frequency", freq)
+
+###########################################################
+
+
+
+################ CREATE GUI ################
 
 def createGUI():
     
@@ -113,9 +163,16 @@ def createGUI():
                             draw_arc(centre_x, centre_y, radius, startAngle, endAngle)
                             draw_needle(centre_x, centre_y, length, angle)
 
-              
 
 
+                with dpg.group(horizontal=True):
+                    dpg.add_spacer(tag="freq_spacer", width=0)
+                
+                    with dpg.group(horizontal=True, tag="freqGroup"):
+                        freq_down_button()
+                        display_freq()
+                        freq_up_button()
+                    
             with dpg.tab(label="Tab Generator"):
                 dpg.add_text("Tab Generator")
 
