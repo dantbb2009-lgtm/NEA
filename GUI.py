@@ -1,5 +1,8 @@
 import dearpygui.dearpygui as dpg 
 import numpy as np
+import time
+
+last_click = 0 
 
 centre_x = 100
 centre_y = 105
@@ -17,6 +20,7 @@ dpg.create_context()
 with dpg.font_registry():
     default_font = dpg.add_font("C:/Windows/Fonts/verdana.ttf", 16) #file path to font i want to use, font size
     larger_font = dpg.add_font("C:/Windows/Fonts/verdana.ttf", 20)
+    smaller_font = dpg.add_font("C:/Windows/Fonts/verdana.ttf", 14)
 
 dpg.bind_font(default_font)  #set as default font to use
 
@@ -129,6 +133,7 @@ def freq_down_button():
 #reset
 def reset_freq_button():
     dpg.add_button(label="reset", tag="reset_button")
+    dpg.add_hover_handler
 
 #display frequency
 def display_freq():
@@ -136,6 +141,13 @@ def display_freq():
 
 def update_freq(freq):
     dpg.set_value("frequency", freq)
+
+#tooltips
+def add_button_tooltip(text, button):
+    with dpg.tooltip(button, delay=0.2, hide_on_activity=True):
+        tooltip = dpg.add_text(text)
+        dpg.bind_item_font(tooltip, smaller_font)
+
 
 ###########################################################
 
@@ -168,22 +180,26 @@ def createGUI():
 
 
                 with dpg.group(horizontal=True, horizontal_spacing=0):
-                    dpg.add_spacer(tag="freq_spacer", width=0)
+                    dpg.add_spacer(tag="freq_spacer", width=0)                  #add spacers so its centered
                 
                     with dpg.group(horizontal=True, tag="freqGroup"):
                         freq_down_button()
+                        add_button_tooltip("Decrease the reference frequency by 1Hz", "down_button")    #add tooltip
                         display_freq()
                         freq_up_button()
+                        add_button_tooltip("Increase the reference frequency by 1Hz", "up_button")
 
                 with dpg.group(horizontal=True, horizontal_spacing=0):
                     dpg.add_spacer(tag="reset_spacer")
                     with dpg.group(horizontal=True, tag="resetGroup"):
                         reset_freq_button()
+                        add_button_tooltip("Reset the reference frequency to 440Hz", "reset_button")
 
                     
             with dpg.tab(label="Tab Generator"):
                 dpg.add_text("Tab Generator")
 
+                #add tab gen ui here
    
     dpg.set_primary_window("Primary Window", True)  #setting it as the primary window makes it so it always fills the whole viewport
     
