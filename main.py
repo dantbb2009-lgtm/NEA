@@ -76,6 +76,11 @@ def freq_down():
     global referenceFreq
     referenceFreq = GUI.decrease_freq(referenceFreq)
     GUI.update_freq(referenceFreq)
+
+def freq_reset():
+    global referenceFreq
+    referenceFreq = 440
+    GUI.update_freq(referenceFreq)
  
 def main():
     audio_thread = threading.Thread(target=audio_stream, daemon=True)           # create thread so that the streaming can run and continuosly update whilst the code moves on to the gui
@@ -84,6 +89,7 @@ def main():
     GUI.createGUI()
     dpg.set_item_callback("up_button", freq_up)
     dpg.set_item_callback("down_button", freq_down)
+    dpg.set_item_callback("reset_button", freq_reset)
     GUI.update_freq(referenceFreq)
 
     while dpg.is_dearpygui_running():
@@ -101,10 +107,10 @@ def main():
             time.sleep(0.03)   
 
         dpg.render_dearpygui_frame()
-        GUI.centre_arc()
-        GUI.centre_note()
-        GUI.centre_freq()
-    
+        GUI.centre_group("arc", "arc_spacer")
+        GUI.centre_group("note", "note_spacer")
+        GUI.centre_group("freqGroup", "freq_spacer")
+        GUI.centre_group("resetGroup", "reset_spacer")
  
 if __name__ == "__main__":
     main()

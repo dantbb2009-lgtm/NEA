@@ -1,8 +1,8 @@
 import dearpygui.dearpygui as dpg 
 import numpy as np
 
-centre_x = 92   
-centre_y = 130
+centre_x = 100
+centre_y = 105
 radius = 100
 startAngle = 30
 endAngle = 150
@@ -11,6 +11,14 @@ length = 100
 angle = 90
 
 dpg.create_context()
+
+###################### SET FONT ######################
+
+with dpg.font_registry():
+    default_font = dpg.add_font("C:/Windows/Fonts/verdana.ttf", 16) #file path to font i want to use, font size
+    larger_font = dpg.add_font("C:/Windows/Fonts/verdana.ttf", 20)
+
+dpg.bind_font(default_font)  #set as default font to use
 
 ###################### COLOUR THEMES ###################### 
 
@@ -51,23 +59,11 @@ def draw_arc(centre_x, centre_y, radius, startAngle, endAngle):
 
     dpg.draw_polyline(points, thickness=3)
 
-def centre_arc():
-    window_width = dpg.get_item_rect_size("Primary Window")[0]      #find width of primary window
-    arc_width = 200                                                 
-    offset = max(0, (window_width - arc_width) / 2)                 #calc offset needed to centre
-    dpg.set_item_width("arc_spacer", int(offset))                   #assign offset to spacer
-
-def centre_note():
-    window_width = dpg.get_item_rect_size("Primary Window")[0]
-    note_width = dpg.get_item_rect_size("note")[0]
-    offset = max(0, (window_width - note_width) / 2)                 #calc offset needed to centre
-    dpg.set_item_width("note_spacer", int(offset))  
-
-def centre_freq():
-    window_width = dpg.get_item_rect_size("Primary Window")[0]
-    freq_width = dpg.get_item_rect_size("freqGroup")[0]
+def centre_group(groupname, spacername):
+    window_width = dpg.get_available_content_region(groupname)[0]
+    freq_width = dpg.get_item_rect_size(groupname)[0]
     offset = max(0, (window_width - freq_width) / 2)            #calc offset needed to centre
-    dpg.set_item_width("freq_spacer", int(offset))  
+    dpg.set_item_width(spacername, int(offset))  
     
 def draw_needle(centre_x, centre_y, length, angle):
     radians = np.radians(angle)
@@ -96,6 +92,7 @@ def update_needle(centre_x, centre_y, length, cents):
 
 def display_note():                 #creates the note display, nothing initially displayed
     dpg.add_text(" ", tag="note")
+    dpg.bind_item_font("note", larger_font)      #give the note displayed a slightly larger font so easier to read
             
 def update_note(note, cents):       #updates the note being displayed and changes it colour based on how far it is from the closest note
     dpg.set_value("note", note)
@@ -113,19 +110,25 @@ def update_note(note, cents):       #updates the note being displayed and change
 
 #increase
 def increase_freq(freq):
-    freq += 1
+    if freq < 480:
+        freq += 1
     return freq
 
 def freq_up_button():
-    dpg.add_button(label="+", tag="up_button")
+    dpg.add_button(label="+", tag="up_button", width=24)
 
 #decrease
 def decrease_freq(freq):
-    freq -= 1
+    if freq > 400:
+        freq -= 1
     return freq
 
 def freq_down_button():
-    dpg.add_button(label="-", tag="down_button")
+    dpg.add_button(label="-", tag="down_button", width=24)
+
+#reset
+def reset_freq_button():
+    dpg.add_button(label="reset", tag="reset_button")
 
 #display frequency
 def display_freq():
@@ -151,27 +154,32 @@ def createGUI():
         with dpg.tab_bar():                     #create seperate tabs for the tuner and tab generator
             with dpg.tab(label="Tuner"):
 
-                with dpg.group(horizontal=True):
+                with dpg.group(horizontal=True, horizontal_spacing=0):
                     dpg.add_spacer(tag="note_spacer", width=0)
                     display_note()
 
-                with dpg.group(horizontal=True):
+                with dpg.group(horizontal=True, horizontal_spacing=0):
                     dpg.add_spacer(tag="arc_spacer", width=0)
 
-                    with dpg.child_window(width=200, height=200):
-                        with dpg.drawlist(width=300, height=150):
-                            draw_arc(centre_x, centre_y, radius, startAngle, endAngle)
-                            draw_needle(centre_x, centre_y, length, angle)
+                    with dpg.drawlist(width=200, height=120, tag="arc"):
+                        draw_arc(centre_x, centre_y, radius, startAngle, endAngle)
+                        draw_needle(centre_x, centre_y, length, angle)
 
 
 
-                with dpg.group(horizontal=True):
+                with dpg.group(horizontal=True, horizontal_spacing=0):
                     dpg.add_spacer(tag="freq_spacer", width=0)
                 
                     with dpg.group(horizontal=True, tag="freqGroup"):
                         freq_down_button()
                         display_freq()
                         freq_up_button()
+
+                with dpg.group(horizontal=True, horizontal_spacing=0):
+                    dpg.add_spacer(tag="reset_spacer")
+                    with dpg.group(horizontal=True, tag="resetGroup"):
+                        reset_freq_button()
+
                     
             with dpg.tab(label="Tab Generator"):
                 dpg.add_text("Tab Generator")
