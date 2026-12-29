@@ -100,6 +100,8 @@ def display_note():                 #creates the note display, nothing initially
             
 def update_note(note, cents):       #updates the note being displayed and changes it colour based on how far it is from the closest note
     dpg.set_value("note", note)
+    if cents < 0 :
+        cents = cents * -1     #convert negative values to positive
     if cents <= 5:
         dpg.bind_item_theme("note", green_text_theme)
     if cents > 5 and cents < 20:
