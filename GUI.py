@@ -165,8 +165,8 @@ def createGUI():
     dpg.show_viewport()         #display the viewport
  
     with dpg.window(tag="Primary Window"):      #creating the window inside the viewport
-        with dpg.tab_bar():                     #create seperate tabs for the tuner and tab generator
-            with dpg.tab(label="Tuner"):
+        with dpg.tab_bar() as tab_bar:                     #create seperate tabs for the tuner and tab generator
+            with dpg.tab(label="Tuner") as tuner_tab:      #stores the ID of the tab in the variable tuner_tab
 
                 with dpg.group(horizontal=True, horizontal_spacing=0):
                     dpg.add_spacer(tag="note_spacer", width=0)
@@ -198,13 +198,14 @@ def createGUI():
                         add_button_tooltip("Reset the reference frequency to 440Hz", "reset_button")
 
                     
-            with dpg.tab(label="Tab Generator"):
+            with dpg.tab(label="Tab Generator") as generator_tab:
                 dpg.add_text("Tab Generator")
 
                 #add tab gen ui here
    
     dpg.set_primary_window("Primary Window", True)  #setting it as the primary window makes it so it always fills the whole viewport
-    
+
+    return tab_bar, tuner_tab, generator_tab        #return all the ID variables so they can be used in main.py
   
 
 
