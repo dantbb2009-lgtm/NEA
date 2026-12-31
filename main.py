@@ -10,7 +10,6 @@ import time
 import GUI
 import tuner
 
- 
 def main():
     tab_bar, tuner_tab, generator_tab = GUI.createGUI()   #createGUI returns bar the id for the tuner and generator tabs
 
@@ -32,8 +31,6 @@ def main():
                 tunerstarted = True
                 generatorstarted = False
             tuner.update()              
-
-
 
         elif selected_tab == generator_tab:
             if not generatorstarted:        #starts generator when tab is selected
